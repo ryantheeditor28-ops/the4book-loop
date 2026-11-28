@@ -1,17 +1,18 @@
 {
-  "last_post": "2026-11-28T17:27:50+00:00",
-  "count": 3,
+  "last_post": "2026-11-28T18:35:15+00:00",
+  "count": 4,
   "variant": 1,
   "used_stories": [
-    "dune4"
+    "dune4",
+    "mercer-map"
   ],
   "last_story": {
-    "id": "dune4",
-    "title": "The $4 Book",
-    "city": "SEATTLE",
-    "price": 4,
-    "owner_short": "ARTHUR HALLOWAY",
-    "relative": "DAVID",
-    "place": "MONTANA"
+    "id": "mercer-map",
+    "title": "The $5 Map",
+    "city": "PORTLAND",
+    "price": 5,
+    "owner_short": "WALTER MERCER",
+    "relative": "DANIEL",
+    "place": "IDAHO"
   }
 }
