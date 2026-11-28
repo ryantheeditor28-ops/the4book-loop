@@ -87,6 +87,9 @@ def cycle(attempt: int, state: dict) -> dict:
 
     plan.build(spec, clauses, segs, anchors)
     plan.validate()
+    if plan.DUR < 90:
+        raise RuntimeError(f"plan duration {plan.DUR:.1f}s is implausible — "
+                           f"ffprobe/ffmpeg likely missing (voice durations collapsed)")
     print(f"[run] plan OK: {len(plan.CUTS)} beats, {plan.DUR:.2f}s", flush=True)
 
     cue_list = captions.build_cues(clauses, plan.SPANS, spec)

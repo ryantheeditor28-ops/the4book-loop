@@ -41,6 +41,23 @@ jobs:
       - name: Install factory dependencies
         run: pip install -r factory/requirements.txt
 
+      - name: Cache ffmpeg (static build)
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/bin/ffmpeg-static
+          key: ffmpeg-static-amd64
+
+      - name: Install ffmpeg + ffprobe (not on the 24.04 runner image)
+        run: |
+          if [ ! -x /usr/local/bin/ffmpeg-static/ffmpeg ]; then
+            mkdir -p /usr/local/bin/ffmpeg-static
+            curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz | tar -xJ -C /tmp
+            cp /tmp/ffmpeg-*-static/ffmpeg /tmp/ffmpeg-*-static/ffprobe /usr/local/bin/ffmpeg-static/
+          fi
+          sudo ln -sf /usr/local/bin/ffmpeg-static/ffmpeg /usr/local/bin/ffmpeg
+          sudo ln -sf /usr/local/bin/ffmpeg-static/ffprobe /usr/local/bin/ffprobe
+          ffmpeg -version | head -1
+
       - name: One daily cycle (produce + post when due)
         env:
           FORCE: ${{ github.event.inputs.force }}
