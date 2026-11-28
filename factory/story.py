@@ -181,7 +181,7 @@ def finalize(spec: dict) -> dict:
     s["shop_sign"] = "PAXIUL BOOKS"     # venue unnamed in the narration
     s["cafe_sign"] = "PAXIUL CAFE"      # cafe unnamed in the narration
     s["dad_word"] = "DAD"
-    s["hook"] = (f"A {price_words(s['price']).lower()} book from {s['city'].title()}. "
+    s["hook"] = (f"A {s['price']}-dollar book from {s['city'].title()}. "
                  f"A note hidden in the pages for {s['years_num']} years. "
                  f"What it led to, nobody could have guessed.")
     s["caption"] = (f"{s['title']}\n\n{s['hook']}\n\n"

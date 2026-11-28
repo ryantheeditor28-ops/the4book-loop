@@ -40,7 +40,7 @@ def cover_title_size(n):
 
 def title_box():
     """Source-px box of the cover lettering — the plan's spoiler gate."""
-    t = SPEC.get("title", "DUNE")
+    t = SPEC.get("cover_title", "DUNE")
     s = cover_title_size(len(t))
     return (752, 830, int(text_width(t, s)), int(1.4 * s) + 16)
 
@@ -169,7 +169,7 @@ def s04():  # cover close-up: book, spine crack, planet, sticker, DUNE, hero bel
     ink_ellipse(d, bx + 80, by - 100, 210, 210, w=8, rng=rng, fill=None)
     blob(d, [(bx + 250, by + 430), (bx + 470, by + 420), (bx + 480, by + 580), (bx + 260, by + 592)],
          (247, 236, 170), rng, w=8)
-    _t = SPEC.get("title", "DUNE")
+    _t = SPEC.get("cover_title", "DUNE")
     hand_word2(d, 752, 830, _t, cover_title_size(len(_t)), rng, fill=(250, 248, 242))
     contact_shadow(d, W / 2 - 40, 3555, 220, 46, rng, strength=90)
     headc = stickman(d, W / 2 - 40, 3520, 150, "hold_book", face=1, rng=rng)
@@ -191,7 +191,7 @@ def s05():  # hesitation: book halfway back to the shelf
     contact_shadow(d, 1280, 3156, 220, 44, rng, strength=100)
     headc = stickman(d, 1280, 3120, 150, "hold_book", face=-1, mood="neutral", rng=rng,
                      book=(330, 460, _COVER[0]))
-    _t = SPEC.get("title", "DUNE")
+    _t = SPEC.get("cover_title", "DUNE")
     hand_word2(d, 1145, 2230, _t, min(52, int(330 / (len(_t) * 1.35))), rng, fill=(250, 248, 242))
     A.update(book=(1272, 2408), hero_head=headc, shelf=(540, 1230))
     save(finish(img, "bookstore", [mood_pool("bookstore", 1100, 1800, 1500, 1500)]), "s05", A)
@@ -581,7 +581,7 @@ def s22():  # David clutching the book, golden light
                      shirt=(90, 122, 84), book=(360, 500, _COVER[0]))
     ink_path(d, [(838, 3010), (824, 3070), (840, 3120)], w=6, rng=rng, fill=(150, 170, 200))
     ink_path(d, [(980, 3010), (990, 3075), (972, 3130)], w=6, rng=rng, fill=(150, 170, 200))
-    _t = SPEC.get("title", "DUNE")
+    _t = SPEC.get("cover_title", "DUNE")
     hand_word2(d, 763, 2495, _t, min(58, int(360 / (len(_t) * 1.35))), rng, fill=(250, 248, 242))
     A.update(face=headc, book=(909, 2681), window=(1750, 1200))
     save(finish(img, "golden", [mood_pool("golden", 1700, 1300, 1400, 1600)]), "s22", A)
@@ -648,7 +648,7 @@ def s24():  # the book alone on the shelf
     blob(d, [(920, 1560), (1330, 1545), (1345, 2390), (935, 2400)], _COVER[0], rng, w=12)
     ink_line(d, [(1000, 1560), (1010, 2390)], w=8, rng=rng, fill=_COVER[1])
     d.ellipse([1100, 1750, 1320, 1970], fill=D.MUSTARD)
-    _t = SPEC.get("title", "DUNE")
+    _t = SPEC.get("cover_title", "DUNE")
     hand_word2(d, 1035, 1590, _t, min(56, int(425 / (len(_t) * 1.35))), rng, fill=(250, 248, 242))
     for (bx, bw, bh) in ((600, 130, 760), (1500, 120, 700), (1700, 140, 780)):
         blob(d, [(bx, 2400 - bh), (bx + bw, 2400 - bh - 14), (bx + bw + 6, 2400), (bx, 2400)],
