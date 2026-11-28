@@ -1,38 +1,50 @@
-# the4book-loop — daily cloud poster for "The $4 Book"
+# the4book-loop — daily story factory for PaxiulClips
 
-Posts the approved film (`film/the-4-book.mp4`, 2:36, 1080×1920) to
-**Facebook Reels + Instagram Reels + YouTube** once a day from GitHub Actions.
-Nothing runs on a local PC — the runner does everything.
+Every day, fully in GitHub Actions, one **original** stickman film is produced
+and posted to **Facebook + Instagram + YouTube (@paxiulclips)**:
 
-## How the schedule works
+```
+story premise (LLM, validated; hand-written bank as fallback)
+  -> narration: the approved 62-clause skeleton with the story's slots
+  -> voice: edge-tts per sentence, word-level timestamps
+  -> art: the approved 28-scene composition system, drawn per story
+     (cover colour + hand-lettered title, Paxiul venue branding, palette)
+  -> plan: 62 anchor-aimed beats re-timed to the real voice-over
+  -> render: zoompan beats -> concat -> @paxiulclips watermark + cards
+     + captions -> mix (VO + room tone + music bed)
+  -> quality gate (stills + every frame; CRITICAL/MAJOR = the day retries
+     with the next story)
+  -> publish via pipeline/publish.py
+```
 
-- The workflow knocks every 30 min (`19,49 * * * *`). Each knock is a no-op
-  unless `loop.py` says it is due:
-  - inside the US-prime window (`POST_WINDOW_UTC`, default `00:50-02:40`
-    = ~8:00–9:40 PM Eastern in winter), and
-  - ≥ 23.5 h since the last successful post (30-min guard on forced runs).
-- Skipped cron slots can't lose a day: a missed window shifts the post to the
-  next window, and the 23.5 h gap prevents double-posting.
-- `state/state.json` is committed back after every run — it dedupes and keeps
-  repo activity alive so GitHub never auto-disables the schedule (60-day rule).
+## Schedule
+
+- The `daily` workflow knocks every 30 min (`19,49 * * * *`); `loop.py`
+  produces only when it is inside the US-prime window (`POST_WINDOW_UTC`,
+  default `00:50-02:40` = ~8:00–9:40 PM Eastern) **and** ≥ 23.5 h since the
+  last post. Skipped cron slots shift a day's post to the next window; they
+  can never double-post.
+- `state/state.json` is committed back every run: post count, used story ids
+  (no repeats until the bank cycles), and repo activity so GitHub never
+  auto-disables the schedule.
+
+## Ownership marks on every film
+
+1. `@paxiulclips` watermark burned on every frame (small, white, 50%,
+   just below the middle — under cards and captions).
+2. In-world branding: when the story leaves a venue/thing unnamed, its sign
+   reads **PAXIUL BOOKS / PAXIUL CAFE / …**; when the story names it, the
+   story's name is used instead (never "Paxiul").
 
 ## Operating it
 
 | Action | How |
 |---|---|
-| Post now (verify) | Actions → daily-post → Run workflow → `force: true` |
-| Change post window | Repo **Variables** → `POST_WINDOW_UTC` = `HH:MM-HH:MM` (UTC) |
-| Change the caption | Edit `caption.txt` (variants separated by `---`, rotated daily) |
-| Swap the film | Replace `film/the-4-book.mp4`, commit |
-| Pause posting | Actions → daily-post → ⋯ → Disable workflow |
+| Produce + post now | Actions → daily → Run workflow → `force: true` |
+| Change post window | Repo **Variables** → `POST_WINDOW_UTC` (UTC `HH:MM-HH:MM`) |
+| Pause | Actions → daily → ⋯ → Disable workflow |
+| Add guaranteed stories | Append to `factory/story.py` `BANK` (fields validated) |
+| Swap credentials | Repo secrets (same 1:1 names as pixel-factory) |
 
-Secrets: same 1:1 names as pixel-factory (`FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`,
-`IG_ACCESS_TOKEN`, `IG_USER_ID`, `IG_PUBLIC_URL_BASE`, `IG_UPLOAD_ENDPOINT`,
-`IG_UPLOAD_ACCESS_KEY`, `IG_UPLOAD_SECRET_KEY`, `IG_UPLOAD_REGION`,
-`YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`). A platform with
-missing secrets is skipped with a note; a real API failure turns the run red
-and the next knock retries.
-
-`pipeline/publish.py` is lifted verbatim from the proven pixel-factory poster
-(FB 3-phase reel upload, IG container→publish via the public R2 URL, YouTube
-resumable upload).
+`film/the-4-book.mp4` is the approved flagship master (watermarked, branded).
+Films produced by the factory are attached to daily releases (`film-YYYYMMDD`).

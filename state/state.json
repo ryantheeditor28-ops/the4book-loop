@@ -1,5 +1,17 @@
 {
-  "last_post": "2026-11-28T10:29:29+00:00",
-  "count": 2,
-  "variant": 1
+  "last_post": "2026-11-28T18:02:50+00:00",
+  "count": 3,
+  "variant": 1,
+  "used_stories": [
+    "dune4"
+  ],
+  "last_story": {
+    "id": "dune4",
+    "title": "The $4 Book",
+    "city": "SEATTLE",
+    "price": 4,
+    "owner_short": "ARTHUR HALLOWAY",
+    "relative": "DAVID",
+    "place": "MONTANA"
+  }
 }

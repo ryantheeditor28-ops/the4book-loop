@@ -1,0 +1,83 @@
+name: daily
+
+# Makes ONE original stickman film per day and posts it to PaxiulClips
+# (Facebook + Instagram + YouTube), entirely in the cloud:
+#   story -> voice -> art -> render -> quality gate -> publish.
+#
+# GitHub's scheduler skips cron slots under load, so we knock every 30 min;
+# loop.py turns every knock into a no-op unless it is inside the US-prime
+# window AND >= 23.5h since the last post. Knocks cost ~1 runner-minute.
+on:
+  schedule:
+    - cron: "19,49 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Produce + post now, ignoring the time window (respects the 30-min guard)"
+        type: boolean
+        default: false
+
+# never let two cycles overlap; state is committed back after each run
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: factory/requirements.txt
+
+      - name: Install factory dependencies
+        run: pip install -r factory/requirements.txt
+
+      - name: One daily cycle (produce + post when due)
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+          POST_WINDOW_UTC: ${{ vars.POST_WINDOW_UTC }}
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_PUBLIC_URL_BASE: ${{ secrets.IG_PUBLIC_URL_BASE }}
+          IG_UPLOAD_ENDPOINT: ${{ secrets.IG_UPLOAD_ENDPOINT }}
+          IG_UPLOAD_ACCESS_KEY: ${{ secrets.IG_UPLOAD_ACCESS_KEY }}
+          IG_UPLOAD_SECRET_KEY: ${{ secrets.IG_UPLOAD_SECRET_KEY }}
+          IG_UPLOAD_REGION: ${{ secrets.IG_UPLOAD_REGION }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python loop.py
+
+      - name: Save the film as a release asset
+        if: hashFiles('build/film.mp4') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="film-$(date -u +%Y%m%d)"
+          gh release create "$TAG" build/film.mp4 \
+            --title "$TAG" --notes "Daily original story film" || \
+          gh release upload "$TAG" build/film.mp4 --clobber || true
+
+      - name: Persist state (used stories, post log, activity keep-alive)
+        if: always()
+        run: |
+          git config user.name "the4book-loop"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/ || true
+          if git diff --cached --quiet; then echo "no state change"; else
+            git commit -m "daily state $(date -u +%Y%m%d-%H%M)"
+            git pull --rebase origin ${GITHUB_REF_NAME} || true
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
