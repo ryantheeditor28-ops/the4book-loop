@@ -1,18 +1,19 @@
 {
-  "last_post": "2026-11-28T18:35:15+00:00",
-  "count": 4,
+  "last_post": "2026-11-28T19:22:00+00:00",
+  "count": 5,
   "variant": 1,
   "used_stories": [
     "dune4",
-    "mercer-map"
+    "mercer-map",
+    "boyd-letter"
   ],
   "last_story": {
-    "id": "mercer-map",
-    "title": "The $5 Map",
-    "city": "PORTLAND",
-    "price": 5,
-    "owner_short": "WALTER MERCER",
-    "relative": "DANIEL",
-    "place": "IDAHO"
+    "id": "boyd-letter",
+    "title": "The $3 Letter",
+    "city": "ASHEVILLE",
+    "price": 3,
+    "owner_short": "SAMUEL BOYD",
+    "relative": "MARCUS",
+    "place": "TENNESSEE"
   }
 }
