@@ -87,5 +87,9 @@ def synth_clauses(clauses: list[str], voice: str, rate: str, voice_dir) -> list[
         assert s["mp3"].exists() and s["mp3"].stat().st_size > 1000, f"TTS failed for {s['mp3']}"
         s["dur"] = _mp3_duration(s["mp3"])
         s["words"] = llm.load_json(s["words_path"])
+        # speech anchors: the files carry leading/trailing silence; pacing is
+        # anchored to where words actually start and end, never file length
+        s["speech_start"] = s["words"][0]["t0"]
+        s["speech_end"] = s["words"][-1]["t1"]
     print(f"[voice] {len(segs)} clauses synthesized with {voice} ({rate})", flush=True)
     return segs

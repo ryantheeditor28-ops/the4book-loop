@@ -20,9 +20,9 @@ import design as D
 W, H = D.W, D.H
 FPS = 30
 VOICE_LEAD = 0.15          # VO starts a beat-nudge after the cut (approved)
-SENT_PAUSE = 0.5           # pause between sentences
+SENT_GAP = 0.14            # breath between sentences (speech-anchored)
 LEAD_IN = 0.35             # silence before the first word
-TRAIL_OUT = 1.2            # silence after the last word
+TRAIL_OUT = 1.0            # silence after the last word
 
 # ---------------------------------------------------------------- skeleton
 # (still, move, z0, z1, (anchor, dx, dy), (anchor, dx, dy), flags) — verbatim
@@ -151,11 +151,14 @@ def build(spec, clauses, segs, anchors):
     assert len(groups) == len(segs), f"{len(groups)} sentences vs {len(segs)} segments"
     counts = [len(c.split()) for c in clauses]
 
-    # sentence placement on the VO timeline
-    sent_t0, t = [], LEAD_IN
+    # sentence placement on the VO timeline — anchored to actual speech
+    # (word events), never to file length: each sentence begins SENT_GAP
+    # after the previous sentence's last word ends, so the read flows
+    # continuously like the approved film's single-track narration.
+    sent_t0, cursor = [], LEAD_IN
     for g, s in zip(groups, segs):
-        sent_t0.append(t)
-        t += s["dur"] + SENT_PAUSE
+        sent_t0.append(cursor - s["speech_start"])
+        cursor += (s["speech_end"] - s["speech_start"]) + SENT_GAP
     SENT_T0 = sent_t0
 
     # word -> timeline map: (clause, wordidx) -> (start, end).
